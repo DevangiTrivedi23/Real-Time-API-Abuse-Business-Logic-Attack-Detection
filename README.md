@@ -150,16 +150,6 @@ uvicorn fastapi_backend:app --host 127.0.0.1 --port 8000
 
 ---
 
-## Screenshots
-
-> *Replace the image paths below with actual screenshots of your running application before uploading to GitHub.*
-
-| Real-Time Security Dashboard | E-Commerce Attack Simulator |
-| :---: | :---: |
-| ![Security Dashboard](docs/screenshots/dashboard.png) | ![Attack Simulator](docs/screenshots/simulator.png) |
-
----
-
 ## Security Note
 
 This project is intended for local security testing and educational purposes.
@@ -180,5 +170,5 @@ Do not commit real API keys, passwords, authentication tokens, or other sensitiv
 ## Author
 
 - **Cybersecurity Student Portfolio Project**
-- GitHub: [@your-username](https://github.com/your-username)
-- LinkedIn: [Your Profile](https://linkedin.com/in/your-profile)
+- GitHub: [DevangiTrivedi23](https://github.com/DevangiTrivedi23)
+- LinkedIn: [Devangi Trivedi](www.linkedin.com/in/devangi-trivedi-1885b4275)
