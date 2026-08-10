@@ -169,6 +169,5 @@ Do not commit real API keys, passwords, authentication tokens, or other sensitiv
 
 ## Author
 
-- **Cybersecurity Student Portfolio Project**
 - GitHub: [DevangiTrivedi23](https://github.com/DevangiTrivedi23)
 - LinkedIn: [Devangi Trivedi](www.linkedin.com/in/devangi-trivedi-1885b4275)
