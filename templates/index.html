@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced API Security Dashboard</title>
+
+<style>
+:root {
+    --bg: #0a0a0c;
+    --panel: #15181e;
+    --cyan: #00e5ff;
+    --green: #00ff88;
+    --red: #ff3366;
+    --orange: #ff9500;
+    --text: #a0aabf;
+}
+
+body {
+    margin: 0;
+    font-family: 'Courier New';
+    background: linear-gradient(135deg,#0a0a0c,#1a1a2e);
+    color: var(--text);
+}
+
+/* HEADER */
+.header {
+    padding: 20px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--cyan);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    color: var(--cyan);
+    font-size: 22px;
+}
+
+.nav-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    text-decoration: none;
+}
+
+.nav-btn:hover {
+    background: var(--cyan);
+    color: black;
+}
+
+/* GRID */
+.container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    height: calc(100vh - 70px);
+}
+
+/* LEFT PANEL */
+.sidebar {
+    background: var(--panel);
+    padding: 20px;
+    border-right: 1px solid #333;
+}
+
+.sidebar h3 {
+    color: var(--cyan);
+    margin-bottom: 10px;
+}
+
+.btn {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    background: transparent;
+    border: 1px solid #444;
+    color: white;
+    cursor: pointer;
+}
+
+.btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+/* RIGHT PANEL */
+.main {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--panel);
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--cyan);
+}
+
+.card h2 {
+    color: var(--cyan);
+    margin: 0;
+}
+
+.card p {
+    font-size: 22px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #222;
+}
+
+th {
+    color: #666;
+}
+
+/* ALERT */
+.alert {
+    background: rgba(255,0,0,0.1);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🛡️ REAL-TIME API SECURITY DASHBOARD</h1>
+    <a href="/simulator" class="nav-btn">Open Simulator →</a>
+</div>
+
+<div class="container">
+
+<!-- LEFT -->
+<div class="sidebar">
+    <h3>Controls</h3>
+
+    <button class="btn" onclick="simulateAttack('/api/login',{user_id:101},1)">
+        Normal Login
+    </button>
+
+    <button class="btn" onclick="simulateAttack('/api/login',{user_id:999},6)">
+        Brute Force
+    </button>
+
+    <button class="btn" onclick="simulateAttack('/api/apply-coupon',{user_id:101,coupon:'SAVE50'},4)">
+        Coupon Abuse
+    </button>
+
+    <button class="btn" onclick="simulateAttack('/api/refund',{user_id:101},3)">
+        Refund Fraud
+    </button>
+</div>
+
+<!-- RIGHT -->
+<div class="main">
+
+<div class="cards">
+    <div class="card">
+        <h2>Total Requests</h2>
+        <p id="totalReq">0</p>
+    </div>
+
+    <div class="card">
+        <h2>Alerts</h2>
+        <p id="totalAlerts">0</p>
+    </div>
+
+    <div class="card">
+        <h2>Blocked</h2>
+        <p id="blocked">0</p>
+    </div>
+
+    <div class="card">
+        <h2>Active Users</h2>
+        <p id="users">0</p>
+    </div>
+</div>
+
+<h3>Traffic Logs</h3>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Target</th>
+<th>IP</th>
+<th>Endpoint</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="logs"></tbody>
+</table>
+
+<br>
+
+<h3>Security Alerts</h3>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>User</th>
+<th>Attack</th>
+</tr>
+</thead>
+<tbody id="alerts"></tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+
+function simulateAttack(endpoint, payload, count){
+    for(let i=0;i<count;i++){
+        setTimeout(()=>{
+            fetch(endpoint,{
+                method:'POST',
+                headers:{'Content-Type':'application/json','X-API-Key':'college_demo_key'},
+                body:JSON.stringify(payload)
+            })
+        },i*200)
+    }
+}
+
+function update(){
+    fetch('/api/dashboard-data')
+    .then(res=>res.json())
+    .then(data=>{
+
+        document.getElementById('totalReq').innerText = data.logs.length
+        document.getElementById('totalAlerts').innerText = data.alerts.length
+        document.getElementById('users').innerText = new Set(data.logs.map(l=>l.ip)).size
+
+        let blocked = data.logs.filter(l=>l.status==429).length
+        document.getElementById('blocked').innerText = blocked
+
+        let logsHTML=''
+        data.logs.forEach(l=>{
+            logsHTML+=`<tr>
+            <td>${l.timestamp}</td>
+            <td>${l.target}</td>
+            <td>${l.ip}</td>
+            <td>${l.endpoint}</td>
+            <td>${l.status}</td>
+            </tr>`
+        })
+        document.getElementById('logs').innerHTML = logsHTML
+
+        let alertsHTML=''
+        data.alerts.forEach(a=>{
+            alertsHTML+=`<tr class="alert">
+            <td>${a.timestamp}</td>
+            <td>${a.user_id}</td>
+            <td>${a.attack_type}</td>
+            </tr>`
+        })
+        document.getElementById('alerts').innerHTML = alertsHTML
+    })
+}
+
+setInterval(update,1000)
+update()
+
+</script>
+
+</body>
+</html>
